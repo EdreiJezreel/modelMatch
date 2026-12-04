@@ -8,7 +8,7 @@ Base de datos en PostgreSQL con los precios de modelos de IA (2023-2026), normal
 - Git
 - DBeaver
 
-Los puertos 3000, 4005, 4566, 5432, 7474, 7687, 8080 y 8888 deben estar libres.
+Los puertos 3000, 4005, 4566, 5432, 7474, 7687, 8080, 8501 y 8888 deben estar libres.
 
 ## 1. Clonar el repositorio
 
@@ -36,7 +36,7 @@ Con Docker Desktop abierto:
 bash Launcher.sh
 ```
 
-La primera vez tarda porque construye la imagen. La terminal debe quedar abierta. En otra terminal, `docker ps` debe mostrar 7 contenedores.
+La primera vez tarda porque construye la imagen. La terminal debe quedar abierta. En otra terminal, `docker ps` debe mostrar 8 contenedores.
 
 En Windows, ejecutar el comando desde Git Bash.
 
@@ -48,6 +48,7 @@ En Windows, ejecutar el comando desde Git Bash.
 | Databasus | http://localhost:4005 | Variables `DATABASUS_*` |
 | Neo4j | http://localhost:7474 | `NEO4J_USER` y `NEO4J_PASSWORD` |
 | Stackport | http://localhost:8080 | Sin contraseña |
+| Página web | http://localhost:8501 | Sin contraseña |
 
 ## 4. Cargar los CSV
 
@@ -78,6 +79,39 @@ El archivo `03_carga_normalizada.sql` **no se ejecuta completo**:
 ## 6. Verificar
 
 En Jupyter, ejecutar `notebooks/02_verificacion_normalizacion.ipynb`. Debe mostrar `Todas las tablas coinciden: True`.
+
+## 7. Seguridad, afinación y monitoreo
+
+Ejecutar en DBeaver:
+
+| Orden | Archivo | Qué hace |
+| --- | --- | --- |
+| 5 | `05_seguridad.sql` | Crea los roles y usuarios. Se ejecuta una sola vez |
+| 6 | `06_consultas_ventana.sql` | Consultas con funciones de ventana |
+| 7 | `07_afinacion.sql` | Mide las consultas, crea índices y vuelve a medir |
+
+Las consultas de `lab/sql/monitoreo/` se usan para armar los paneles de Grafana.
+
+El usuario `app_user` debe tener la contraseña de `APP_DB_PASSWORD`. Los pasos 8, 9 y 10 lo necesitan.
+
+## 8. Lakehouse
+
+En Jupyter, ejecutar en orden `notebooks/03_lakehouse_iceberg.ipynb` y `notebooks/04_consultas_lakehouse.ipynb`. Las tablas Iceberg se guardan en `lab/warehouse/`.
+
+## 9. Neo4j y DynamoDB
+
+En Jupyter, ejecutar `notebooks/05_grafo_neo4j.ipynb` y `notebooks/06_dynamodb.ipynb`. El grafo se revisa en Neo4j y la tabla en Stackport.
+
+## 10. Página web
+
+Abrir http://localhost:8501. Necesita los pasos anteriores:
+
+| Sección | De dónde lee |
+| --- | --- |
+| Ranking | Vistas de PostgreSQL |
+| Historial | Tablas Iceberg |
+| Alternativas | Neo4j y PostgreSQL |
+| Búsquedas | DynamoDB (la tabla se crea sola) |
 
 ## Detener el proyecto
 
